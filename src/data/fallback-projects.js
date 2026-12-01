@@ -66,8 +66,8 @@ export const FALLBACK_PROJECTS = [
     video: '/cityswipe/film.mp4',
     videoPoster: '/cityswipe/film-poster.webp',
     clip: '/cityswipe/scroll.mp4',
-    // no link yet: the site is not published and the repository is private
     tags: ['Data', 'Next.js', 'Remote work'],
+    href: 'https://cityswipe.delriodeveloper.workers.dev',
     date: '2026-11-03',
   },
   {
@@ -111,8 +111,19 @@ export const FALLBACK_PROJECTS = [
     githubUrl: 'https://github.com/delriodevelops/phenotype',
     date: '2026-11-21',
   },
+  {
+    id: 'gasofa',
+    name: 'Gasofa',
+    description: 'Where to fill up cheapest on your route across Spain: say where you leave from and where you are going, and it tells you which station to stop at.',
+    longDescription: "Gasofa crosses your route with today's official prices (MINETUR) at more than 11,000 Spanish petrol stations and tells you where to stop to pay less before the tank runs dry: petrol 95 and 98, diesel and diesel+, or charging points from the REVE map for electric cars. It plans alternative routes without tolls, up to two waypoints and a departure or arrival time with rest reminders, and loads real consumption figures from a vehicle database. Every route ends in a ticket with what that trip saved, and a counter keeps the running total on your device. Free, with no sign-up and no tracking cookies.",
+    // shot live on 1 Dec 2026: the home, a Madrid to Valencia route, the tank step and the savings ticket
+    image: '/gasofa/1.webp',
+    images: ['/gasofa/1.webp', '/gasofa/2.webp', '/gasofa/3.webp', '/gasofa/4.webp'],
+    tags: ['Maps', 'Open data', 'Next.js'],
+    href: 'https://gasofa.app',
+    date: '2026-12-01',
+  },
   // Clyme, DR.NEWS and MyDogFood: rebuilt from scratch in Nov 2026 as static sites on Cloudflare Workers.
-  // The rebuilds are not deployed yet, so these entries carry no `href`; add it when each goes live.
   {
     id: 'clyme',
     name: 'Clyme',
@@ -122,6 +133,7 @@ export const FALLBACK_PROJECTS = [
     image: '/clyme/1.webp',
     images: ['/clyme/1.webp', '/clyme/2.webp', '/clyme/3.webp', '/clyme/4.webp'],
     tags: ['Weather', 'WebGL', 'Data'],
+    href: 'https://clyme.delriodeveloper.workers.dev',
     date: '2026-11-23',
   },
   {
@@ -136,6 +148,7 @@ export const FALLBACK_PROJECTS = [
     videoPoster: '/drnews/film-poster.webp',
     clip: '/drnews/scroll.mp4',
     tags: ['Editorial', 'News', 'Cloudflare Workers'],
+    href: 'https://drnews.delriodeveloper.workers.dev',
     date: '2026-11-23',
   },
   {
@@ -151,6 +164,7 @@ export const FALLBACK_PROJECTS = [
     videoPoster: '/mydogfood/film-poster.webp',
     clip: '/mydogfood/scroll.mp4',
     tags: ['Pets', 'Search', 'Cloudflare Workers'],
+    href: 'https://mydogfood.delriodeveloper.workers.dev',
     date: '2026-11-23',
   },
   {

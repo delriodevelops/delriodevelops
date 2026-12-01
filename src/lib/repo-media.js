@@ -16,7 +16,8 @@ const repoEntry = (project) => {
  * Firestore can still hold the covers and galleries from before. The cover, the gallery, the film
  * and the film's clip come from the repo when it has them; a film set in the admin still wins, and
  * every other field stays Firestore's, except a name the repo lists as a misspelling (`aliases`),
- * which shows as the repo spells it.
+ * which shows as the repo spells it, and the live link (`href`), which the repo fills in only when
+ * Firestore has none.
  */
 export function withRepoMedia(project) {
   if (!project) return project;
@@ -35,5 +36,6 @@ export function withRepoMedia(project) {
   }
   if (local.clip) merged.clip = local.clip;
   if (!project.longDescription && local.longDescription) merged.longDescription = local.longDescription;
+  if (local.href && !project.href && !project.liveUrl) merged.href = local.href;
   return merged;
 }
