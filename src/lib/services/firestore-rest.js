@@ -20,6 +20,13 @@ const API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 // a revalidate time here would turn them back into pages regenerated on demand.
 const CACHE = 'force-cache';
 
+// Workers Builds keeps the build cache between deploys, and with it the fetch cache: without this,
+// a deploy could reuse the previous build's Firestore responses and miss what was edited in the
+// admin since. A header that changes per build makes each build fetch afresh (Next keys its fetch
+// cache on headers too); within one build, identical requests are still shared.
+const BUILD_ID =
+  process.env.WORKERS_CI_BUILD_UUID || process.env.WORKERS_CI_COMMIT_SHA || String(Date.now());
+
 const BASE = PROJECT_ID
   ? `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`
   : null;
@@ -64,6 +71,7 @@ async function request(path, init) {
   try {
     const res = await fetch(`${BASE}${path}${path.includes('?') ? '&' : '?'}key=${API_KEY}`, {
       ...init,
+      headers: { ...(init?.headers || {}), 'x-build-id': BUILD_ID },
       cache: CACHE,
     });
     if (!res.ok) {
