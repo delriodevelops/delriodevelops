@@ -112,6 +112,18 @@ export const FALLBACK_PROJECTS = [
     date: '2026-11-21',
   },
   {
+    id: 'pulso',
+    name: 'Pulso',
+    description: 'From a product brief to a vertical video ad, shot by shot: hooks, breakdown, frames, motion and the cut, each step approved before the next is paid for.',
+    longDescription: 'Pulso turns a product brief into a vertical ad for Reels, TikTok or Shorts, as a production table in six steps rather than a single "generate video" button. It writes five opening hooks, one of each kind, and you pick one; it breaks the ad down into an idea told by contrast, a style bible with a shared seed, the characters, places and props that recur, and a shot list with one action per shot; it renders a first frame for every shot in that one style, so the shots read as one film, and any frame can be redone from a note; each approved frame then becomes a clip through a swappable video model, and the cut is assembled, previewed and exported as an MP4 in the browser. Every step leaves something you can read, edit and approve before spending on the next, which is what keeps the cost on the frames you actually want. The landing walks a real ad through the six steps with its own frames and clips, next to a catalogue of nine generated ads and nineteen product films. One Cloudflare Worker with D1 serves the studio and its API.',
+    // shot live on 2 Dec 2026: the hero, the hooks step with the chosen hook, the six frames of BRUMA, the film catalogue
+    image: '/pulso/1.webp',
+    images: ['/pulso/1.webp', '/pulso/2.webp', '/pulso/3.webp', '/pulso/4.webp'],
+    tags: ['AI', 'Video', 'Cloudflare Workers'],
+    href: 'https://pulso.delriodeveloper.workers.dev',
+    date: '2026-12-02',
+  },
+  {
     id: 'gasofa',
     name: 'Gasofa',
     description: 'Where to fill up cheapest on your route across Spain: say where you leave from and where you are going, and it tells you which station to stop at.',
