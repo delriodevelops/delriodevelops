@@ -120,7 +120,7 @@ export const FALLBACK_PROJECTS = [
     image: '/pulso/1.webp',
     images: ['/pulso/1.webp', '/pulso/2.webp', '/pulso/3.webp', '/pulso/4.webp'],
     tags: ['AI', 'Video', 'Cloudflare Workers'],
-    href: 'https://pulso.delriodeveloper.workers.dev',
+    href: 'https://pulso.iamdelrio.com',
     date: '2026-12-02',
   },
   {
