@@ -67,7 +67,7 @@ export const FALLBACK_PROJECTS = [
     videoPoster: '/cityswipe/film-poster.webp',
     clip: '/cityswipe/scroll.mp4',
     tags: ['Data', 'Next.js', 'Remote work'],
-    href: 'https://cityswipe.delriodeveloper.workers.dev',
+    href: 'https://cityswipe.iamdelrio.com',
     date: '2026-11-03',
   },
   {
@@ -81,7 +81,7 @@ export const FALLBACK_PROJECTS = [
     videoPoster: '/billonario/film-poster.webp',
     clip: '/billonario/scroll.mp4',
     tags: ['Multiplayer', 'Game', 'Cloudflare'],
-    href: 'https://billonario.pages.dev',
+    href: 'https://billonario.iamdelrio.com',
     date: '2026-11-03',
   },
   {
@@ -107,7 +107,7 @@ export const FALLBACK_PROJECTS = [
     image: '/phenotype/1.webp',
     images: ['/phenotype/1.webp', '/phenotype/2.webp', '/phenotype/3.webp', '/phenotype/4.webp'],
     tags: ['AI', 'WebGL', 'Computer vision'],
-    href: 'https://fenotipo.pages.dev',
+    href: 'https://phenotype.iamdelrio.com',
     githubUrl: 'https://github.com/delriodevelops/phenotype',
     date: '2026-11-21',
   },
@@ -145,7 +145,7 @@ export const FALLBACK_PROJECTS = [
     image: '/clyme/1.webp',
     images: ['/clyme/1.webp', '/clyme/2.webp', '/clyme/3.webp', '/clyme/4.webp'],
     tags: ['Weather', 'WebGL', 'Data'],
-    href: 'https://clyme.delriodeveloper.workers.dev',
+    href: 'https://clyme.iamdelrio.com',
     date: '2026-11-23',
   },
   {
@@ -160,7 +160,7 @@ export const FALLBACK_PROJECTS = [
     videoPoster: '/drnews/film-poster.webp',
     clip: '/drnews/scroll.mp4',
     tags: ['Editorial', 'News', 'Cloudflare Workers'],
-    href: 'https://drnews.delriodeveloper.workers.dev',
+    href: 'https://drnews.iamdelrio.com',
     date: '2026-11-23',
   },
   {
@@ -176,7 +176,7 @@ export const FALLBACK_PROJECTS = [
     videoPoster: '/mydogfood/film-poster.webp',
     clip: '/mydogfood/scroll.mp4',
     tags: ['Pets', 'Search', 'Cloudflare Workers'],
-    href: 'https://mydogfood.delriodeveloper.workers.dev',
+    href: 'https://mydogfood.iamdelrio.com',
     date: '2026-11-23',
   },
   {
