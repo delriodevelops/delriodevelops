@@ -5,15 +5,23 @@
  *
  * Visitors are identified only by a salted hash of their IP. Without the
  * binding (plain `next dev`), logging and the daily limits are skipped.
+ *
+ * Writes go through costguard: per-request and per-isolate caps, the global
+ * WRITE_LIMITER binding and the COSTGUARD_KILL switch. Reads are not limited.
  */
 import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { createGuard } from './costguard';
 
 function database() {
+  let env;
   try {
-    return getCloudflareContext().env.CHAT_DB ?? null;
+    env = getCloudflareContext().env;
   } catch {
     return null;
   }
+  if (!env?.CHAT_DB) return null;
+  const guard = createGuard(env, { project: 'portfolio', rateLimiter: env.WRITE_LIMITER });
+  return guard.d1(env.CHAT_DB);
 }
 
 /** A stable, non-reversible id for a visitor's IP. */
