@@ -216,6 +216,12 @@ unavailable; `OPENCODE_MODELS` sets the order.
   `portfolio-chat` (binding `CHAT_DB`, schema in `migrations/`) with the page,
   country and a salted hash of the IP. `/admin` → *AI questions* lists them through
   `/api/admin/chat-log`, which checks the admin's Firebase ID token.
+- **Write guard.** Every D1 write goes through `costguard` (`src/lib/costguard.js`):
+  50 writes per request, 600/minute per isolate, 300/minute overall (the
+  `WRITE_LIMITER` rate-limit binding), and a kill switch. To stop all writes:
+  `npx wrangler secret put COSTGUARD_KILL --name delriodevelops` (value `1`). To
+  turn them back on, delete the secret. The Worker is also capped at 2 s CPU per
+  invocation (`limits.cpu_ms`).
 - **UI.** Answers render as Markdown (`react-markdown`, no raw HTML) and the window
   can be expanded for long answers.
 
