@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { rateLimit, clientIp } from '../../../lib/rate-limit';
 import { loadSystemPrompt } from '../../../lib/assistant-context';
 import { createOpenCodeClient } from '../../../lib/opencode';
-import { countToday, logChat, visitorId } from '../../../lib/chat-log';
+import { countToday, reserveLog, visitorId } from '../../../lib/chat-log';
 
 // DeepSeek through OpenCode Go (see lib/opencode)
 const llm = createOpenCodeClient();
@@ -80,6 +80,21 @@ export async function POST(req) {
     question: messages.at(-1).content,
   };
 
+  // The log write is reserved before spending on the model. The daily limits
+  // above count logged questions, so when costguard refuses the write (kill
+  // switch, write limits) the assistant stops answering instead of answering
+  // without being counted.
+  let log;
+  try {
+    log = await reserveLog();
+  } catch (error) {
+    console.error('Chat log unavailable:', error);
+    return NextResponse.json(
+      { error: 'The assistant is resting for now. Reach me on LinkedIn or by email.' },
+      { status: error?.status === 429 ? 429 : 503 }
+    );
+  }
+
   try {
     const completion = await llm.chat.completions.create({
       model: 'deepseek-v4.1-flash', // overridden by OPENCODE_MODELS
@@ -92,11 +107,11 @@ export async function POST(req) {
       .trim()
       .slice(0, MAX_ANSWER_LENGTH);
 
-    await logChat({ ...entry, answer, model: completion.model }).catch((error) => console.error('Chat log failed:', error));
+    await log({ ...entry, answer, model: completion.model }).catch((error) => console.error('Chat log failed:', error));
     return NextResponse.json({ answer });
   } catch (error) {
     console.error('OpenCode API error:', error);
-    await logChat({ ...entry, status: 'error', answer: String(error?.message || error).slice(0, 500) }).catch(() => {});
+    await log({ ...entry, status: 'error', answer: String(error?.message || error).slice(0, 500) }).catch(() => {});
     return NextResponse.json({ error: 'Failed to process message' }, { status: 500 });
   }
 }

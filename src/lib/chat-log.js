@@ -12,16 +12,20 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { createGuard } from './costguard';
 
-function database() {
-  let env;
+function bindings() {
   try {
-    env = getCloudflareContext().env;
+    return getCloudflareContext().env;
   } catch {
     return null;
   }
+}
+
+const guardFor = (env) => createGuard(env, { project: 'portfolio', rateLimiter: env.WRITE_LIMITER });
+
+function database() {
+  const env = bindings();
   if (!env?.CHAT_DB) return null;
-  const guard = createGuard(env, { project: 'portfolio', rateLimiter: env.WRITE_LIMITER });
-  return guard.d1(env.CHAT_DB);
+  return guardFor(env).d1(env.CHAT_DB);
 }
 
 /** A stable, non-reversible id for a visitor's IP. */
@@ -45,13 +49,35 @@ export async function countToday(visitor) {
   return { visitor: mine.results[0].n, all: all.results[0].n };
 }
 
-export async function logChat({ visitor, country, page, question, answer, model, status = 'ok' }) {
-  const db = database();
-  if (!db) return;
-  await db
+const insert = (db, { visitor, country, page, question, answer, model, status = 'ok' }) =>
+  db
     .prepare('INSERT INTO chat_log (visitor, country, page, question, answer, model, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(visitor, country ?? null, page ?? null, question, answer ?? null, model ?? null, status)
     .run();
+
+export async function logChat(entry) {
+  const db = database();
+  if (!db) return;
+  await insert(db, entry);
+}
+
+/**
+ * Reserves the log write for one question, before the model is called. The
+ * daily limits count rows of this log, so an answer that cannot be logged
+ * would escape them. This charges the write against costguard first and
+ * rejects with its CostGuardError when writes are off (kill switch, open
+ * circuit: status 503) or over a limit (status 429).
+ *
+ * Resolves to the function that writes the row. That write is already paid
+ * for, so it goes straight to D1. Without the binding it resolves to a no-op.
+ */
+export async function reserveLog() {
+  const env = bindings();
+  if (!env?.CHAT_DB) return async () => {};
+  await guardFor(env).charge(1, 'chat_log');
+  return async (entry) => {
+    await insert(env.CHAT_DB, entry);
+  };
 }
 
 /** Newest first; pass the last id seen as `before` for the next page. */

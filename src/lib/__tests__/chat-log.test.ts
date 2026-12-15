@@ -4,7 +4,7 @@ import { CostGuardError, _resetIsolateState } from '../costguard';
 const env: Record<string, unknown> = {};
 vi.mock('@opennextjs/cloudflare', () => ({ getCloudflareContext: () => ({ env }) }));
 
-const { logChat, countToday } = await import('../chat-log');
+const { logChat, countToday, reserveLog } = await import('../chat-log');
 
 /** A D1 stand-in that records which SQL actually reached the database. */
 function fakeD1() {
@@ -64,5 +64,36 @@ describe('chat-log through costguard', () => {
   it('skips logging without the binding', async () => {
     await expect(logChat(entry)).resolves.toBeUndefined();
     await expect(countToday('abc')).resolves.toBeNull();
+  });
+
+  it('reserves the write before the answer exists, then writes without charging twice', async () => {
+    const db = fakeD1();
+    const limit = vi.fn(async () => ({ success: true }));
+    Object.assign(env, { CHAT_DB: db, WRITE_LIMITER: { limit } });
+
+    const log = await reserveLog();
+    expect(limit).toHaveBeenCalledTimes(1);
+    expect(db.executed).toHaveLength(0);
+
+    await log(entry);
+    expect(db.executed).toHaveLength(1);
+    expect(db.executed[0]).toMatch(/^INSERT INTO chat_log/);
+    expect(limit).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses the reservation when writes are off or over the limit', async () => {
+    const db = fakeD1();
+    Object.assign(env, { CHAT_DB: db, COSTGUARD_KILL: '1' });
+    await expect(reserveLog()).rejects.toMatchObject({ code: 'kill_switch', status: 503 });
+
+    delete env.COSTGUARD_KILL;
+    env.WRITE_LIMITER = { limit: async () => ({ success: false }) };
+    await expect(reserveLog()).rejects.toMatchObject({ code: 'global_rate', status: 429 });
+    expect(db.executed).toHaveLength(0);
+  });
+
+  it('reserves nothing without the binding', async () => {
+    const log = await reserveLog();
+    await expect(log(entry)).resolves.toBeUndefined();
   });
 });
