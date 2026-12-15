@@ -15,11 +15,10 @@
 	// Global write brake for costguard (src/lib/costguard.js): 300 D1 writes a
 	// minute across every isolate. Free; namespace_id is unique in the account.
 	"ratelimits": [{ "name": "WRITE_LIMITER", "namespace_id": "2056", "simple": { "limit": 300, "period": 60 } }],
-	// Cap CPU per invocation so a runaway loop stops instead of billing up to the
-	// paid plan's 30 s default. 2 s leaves room for SSR and OG image rendering
-	// (same value as motorsportive). Paid plan only: the free plan rejects
-	// limits.cpu_ms (error 100328).
-	"limits": { "cpu_ms": 2000 },
+	// No "limits.cpu_ms": the Free plan rejects it at deploy time (error 100328)
+	// and already caps CPU at 10 ms per request. If the account moves to the paid
+	// plan, add "limits": { "cpu_ms": 2000 } (room for SSR and OG image rendering)
+	// so a runaway loop can't bill up to the 30 s default.
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS",
