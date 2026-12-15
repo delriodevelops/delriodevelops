@@ -9,6 +9,6 @@
 - Next.js 16 sobre Cloudflare Workers con OpenNext. Worker `portfolio` (iamdelrio.com).
 - Verificación: `npm run typecheck`, `npm test` (vitest). El build de producción es `npm run cf:build` (next build + OpenNext + caché estática), no solo `next build`.
 - Único almacenamiento facturable: D1 `CHAT_DB` (registro de preguntas del asistente, `src/lib/chat-log.js`, esquema en `migrations/`). Toda escritura pasa por `createGuard(env, { rateLimiter: env.WRITE_LIMITER })` de `src/lib/costguard.js`; sin binding (`next dev`) el registro se omite.
-- `WRITE_LIMITER` (300 escrituras/min global) y `limits.cpu_ms` están en `wrangler.jsonc`: no los subas ni los quites.
+- `WRITE_LIMITER` (300 escrituras/min global) está en `wrangler.jsonc`: no lo subas ni lo quites. Sin `limits.cpu_ms`: la cuenta está en el plan gratuito de Workers, que lo rechaza al desplegar (error 100328) y ya corta a 10 ms de CPU por petición.
 - La IA del asistente (`src/app/api/chat`) va por OpenCode Go (`src/lib/opencode.js`), con límites de uso en `src/lib/rate-limit.ts` y los cupos diarios de `chat-log.js`.
 - Proyectos y blog viven en Firebase (`src/lib/services/`, `src/lib/firebase.js`); `src/app/admin` es la zona de edición, tras `AuthContext`.
