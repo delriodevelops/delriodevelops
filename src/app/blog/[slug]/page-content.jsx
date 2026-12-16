@@ -10,114 +10,11 @@ import {
     formatDate,
     useGridbreakPage,
 } from '../../../components/gridbreak-shell';
+import GridbreakChat from '../../../components/gridbreak-chat';
+import Markdown from '../../../components/gridbreak-markdown';
 import { identity } from '../../../data/profile';
 import '../../gridbreak.css';
 import '../../gridbreak-pages.css';
-
-const formatItalic = (text, keyBase) =>
-    text.split(/\*(.+?)\*/g).map((part, k) => (k % 2 === 1 ? <em key={`${keyBase}-i${k}`}>{part}</em> : part));
-
-// Bold, italic and inline code; everything else is plain text
-function formatInline(text, keyBase) {
-    return text.split(/(`[^`]+`)/g).flatMap((chunk, i) => {
-        if (chunk.startsWith('`') && chunk.endsWith('`') && chunk.length > 1) {
-            return (
-                <code key={`${keyBase}-c${i}`} className="gb-md-code">
-                    {chunk.slice(1, -1)}
-                </code>
-            );
-        }
-        return chunk.split(/\*\*(.*?)\*\*/g).map((part, j) =>
-            j % 2 === 1 ? (
-                <strong key={`${keyBase}-b${i}-${j}`} className="gb-md-strong">
-                    {part}
-                </strong>
-            ) : (
-                formatItalic(part, `${keyBase}-${i}-${j}`)
-            ),
-        );
-    });
-}
-
-// Line-based markdown → Gridbreak elements; every block carries data-gb-rise
-function Markdown({ content }) {
-    if (!content) return null;
-
-    const blocks = [];
-    let list = null;
-
-    const flushList = (key) => {
-        if (!list) return;
-        const Tag = list.type;
-        blocks.push(
-            <Tag key={`list-${key}`} className="gb-md-list" data-gb-rise>
-                {list.items}
-            </Tag>,
-        );
-        list = null;
-    };
-
-    const pushItem = (type, text, key) => {
-        if (list && list.type !== type) flushList(key);
-        if (!list) list = { type, items: [] };
-        list.items.push(<li key={key}>{formatInline(text, key)}</li>);
-    };
-
-    content.split('\n').forEach((line, i) => {
-        if (line.startsWith('- ')) return pushItem('ul', line.slice(2), i);
-        if (/^\d+\. /.test(line)) return pushItem('ol', line.replace(/^\d+\. /, ''), i);
-        flushList(i);
-
-        if (line.startsWith('### ')) {
-            blocks.push(
-                <h3 key={i} className="gb-md-h3" data-gb-rise>
-                    {line.slice(4)}
-                </h3>,
-            );
-        } else if (line.startsWith('## ')) {
-            blocks.push(
-                <h2 key={i} className="gb-md-h2" data-gb-rise data-skew>
-                    {line.slice(3)}
-                </h2>,
-            );
-        } else if (line.startsWith('# ')) {
-            blocks.push(
-                <h2 key={i} className="gb-md-h1" data-gb-rise>
-                    {line.slice(2)}
-                </h2>,
-            );
-        } else if (line.startsWith('![')) {
-            const match = line.match(/!\[(.*?)\]\((.*?)\)/);
-            if (match) {
-                blocks.push(
-                    <figure key={i} className="gb-md-figure">
-                        <div data-gb-clip>
-                            <img src={match[2]} alt={match[1]} loading="lazy" />
-                        </div>
-                        {match[1] && <figcaption className="gb-mono">{match[1]}</figcaption>}
-                    </figure>,
-                );
-            }
-        } else if (line.trim() === '---') {
-            blocks.push(<hr key={i} className="gb-md-hr" data-gb-rule />);
-        } else if (line.startsWith('> ')) {
-            blocks.push(
-                <blockquote key={i} className="gb-md-quote" data-gb-rise>
-                    {formatInline(line.slice(2), i)}
-                </blockquote>,
-            );
-        } else if (line.trim()) {
-            blocks.push(
-                <p key={i} className="gb-md-p" data-gb-rise>
-                    {formatInline(line, i)}
-                </p>,
-            );
-        }
-    });
-    flushList('end');
-
-    return <div className="gb-md">{blocks}</div>;
-}
 
 const readTimeOf = (post) => {
     if (post.readTime) return post.readTime;
@@ -217,6 +114,7 @@ export default function BlogPostContent({ post, slug }) {
 
                 <GridbreakFooter lenisRef={lenisRef} />
             </main>
+            <GridbreakChat />
         </div>
     );
 }
