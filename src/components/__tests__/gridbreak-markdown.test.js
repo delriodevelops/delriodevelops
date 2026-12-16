@@ -32,7 +32,7 @@ describe('GridbreakMarkdown', () => {
     expect(html).toContain('<th>Limit</th><th>Free</th><th>Paid</th>');
     expect(html).toContain('<td>CPU time</td><td>10 ms</td><td>5 min</td>');
     expect(html).not.toContain('---');
-    expect(html).toContain('<p class="gb-md-p" data-gb-rise="">After.</p>');
+    expect(html).toMatch(/<\/table><\/div><p class="gb-md-p"[^>]*>After\.<\/p>/);
   });
 
   it('leaves text with brackets but no link alone', () => {
