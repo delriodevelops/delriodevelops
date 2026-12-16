@@ -7,6 +7,7 @@
 ## Específico de este proyecto
 
 - Next.js 16 sobre Cloudflare Workers con OpenNext. Worker `portfolio` (iamdelrio.com).
+- Única vía de despliegue: `.github/workflows/deploy.yml` (secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el repo). Workers Builds sigue conectado al repo en los Workers `portfolio` y `delriodevelops`, pero con «Disable builds» activado: no lo reactives o cada push a main desplegaría fuera de las ventanas.
 - Verificación: `npm run typecheck`, `npm test` (vitest). El build de producción es `npm run cf:build` (next build + OpenNext + caché estática), no solo `next build`.
 - Único almacenamiento facturable: D1 `CHAT_DB` (registro de preguntas del asistente, `src/lib/chat-log.js`, esquema en `migrations/`). Toda escritura pasa por `createGuard(env, { rateLimiter: env.WRITE_LIMITER })` de `src/lib/costguard.js`; sin binding (`next dev`) el registro se omite.
 - `WRITE_LIMITER` (300 escrituras/min global) está en `wrangler.jsonc`: no lo subas ni lo quites. Sin `limits.cpu_ms`: la cuenta está en el plan gratuito de Workers, que lo rechaza al desplegar (error 100328) y ya corta a 10 ms de CPU por petición.
