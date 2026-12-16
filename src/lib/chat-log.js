@@ -20,7 +20,8 @@ function bindings() {
   }
 }
 
-const guardFor = (env) => createGuard(env, { project: 'portfolio', rateLimiter: env.WRITE_LIMITER });
+const guardFor = (env, options = {}) =>
+  createGuard(env, { project: 'portfolio', rateLimiter: env.WRITE_LIMITER, ...options });
 
 function database() {
   const env = bindings();
@@ -89,4 +90,42 @@ export async function listChats({ limit = 50, before } = {}) {
     : db.prepare('SELECT * FROM chat_log ORDER BY id DESC LIMIT ?').bind(limit);
   const { results } = await query.all();
   return results;
+}
+
+// Retention. Questions are kept for RETENTION_DAYS; a daily cron (see
+// custom-worker.js) purges older rows so storage and the daily COUNTs stay
+// bounded. Each run deletes at most PURGE_BATCH rows per statement and
+// PURGE_MAX_BATCHES statements, enough for a full day at the chat's daily cap
+// (800). A larger backlog drains over the following days.
+export const RETENTION_DAYS = 90;
+export const PURGE_BATCH = 100;
+export const PURGE_MAX_BATCHES = 10;
+
+/**
+ * Deletes log rows older than the retention window. Idempotent per UTC day
+ * (costguard_idempotency, migration 0002), and every statement is charged to
+ * costguard. Takes the Worker env, since a cron runs outside a Next request.
+ * Resolves to null without the binding.
+ */
+export async function purgeOldChats(env, { now = () => Date.now() } = {}) {
+  if (!env?.CHAT_DB) return null;
+  const guard = guardFor(env, { now });
+  const db = guard.d1(env.CHAT_DB);
+  const day = new Date(now()).toISOString().slice(0, 10);
+  const cutoff = new Date(now() - RETENTION_DAYS * 86_400_000).toISOString();
+
+  const { duplicate, value } = await guard.idempotent(db, `chat_log:purge:${day}`, async () => {
+    let deleted = 0;
+    for (let i = 0; i < PURGE_MAX_BATCHES; i++) {
+      const { meta } = await db
+        .prepare('DELETE FROM chat_log WHERE id IN (SELECT id FROM chat_log WHERE at < ? ORDER BY at LIMIT ?)')
+        .bind(cutoff, PURGE_BATCH)
+        .run();
+      const changes = meta?.changes ?? 0;
+      deleted += changes;
+      if (changes < PURGE_BATCH) return { deleted, more: false };
+    }
+    return { deleted, more: true };
+  });
+  return duplicate ? { duplicate } : { duplicate, ...value };
 }
