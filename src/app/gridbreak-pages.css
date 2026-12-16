@@ -874,6 +874,35 @@ ol.gb-md-list li::before {
   color: var(--gb-mute-on-bone);
 }
 
+.gb-md-table-wrap {
+  margin: 0 0 1.8em;
+  overflow-x: auto;
+}
+
+.gb-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.gb-md-table th,
+.gb-md-table td {
+  padding: 10px 14px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.gb-md-table th {
+  font-family: var(--gb-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--gb-ink);
+}
+
 .gb-md-hr {
   border: 0;
   height: 2px;

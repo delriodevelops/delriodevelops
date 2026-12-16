@@ -1,4 +1,4 @@
-import { getPosts } from '../lib/services/firestore-rest';
+import { getAllPosts } from '../lib/posts';
 import { getAllProjects } from '../lib/all-projects';
 
 const BASE_URL = 'https://www.iamdelrio.com';
@@ -16,7 +16,7 @@ export default async function sitemap() {
 
   // Every case page the archive links to: Firestore's projects plus the ones that live only in
   // this repo (the films' fallback entries and the concept sites)
-  const [posts, projects] = await Promise.all([getPosts(), getAllProjects()]);
+  const [posts, projects] = await Promise.all([getAllPosts(), getAllProjects()]);
 
   const postRoutes = posts
     .filter((post) => post.slug)

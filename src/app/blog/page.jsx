@@ -1,5 +1,5 @@
 import BlogPageContent from './page-content';
-import { getPosts } from '../../lib/services/firestore-rest';
+import { getAllPosts } from '../../lib/posts';
 
 // Generated once per deploy, never at request time: on Workers a page rendered on demand can
 // run past the CPU limit (error 1102) and strand the regeneration for the requests after it.
@@ -20,7 +20,7 @@ export const metadata = {
 };
 
 export default async function Page() {
-  const posts = await getPosts();
+  const posts = await getAllPosts();
 
   // Normalise the shape the client component expects.
   const serialised = posts.map((post) => ({

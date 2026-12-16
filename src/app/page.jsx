@@ -1,5 +1,6 @@
 import HomeContent from './page-content';
-import { getPosts, getProjects } from '../lib/services/firestore-rest';
+import { getProjects } from '../lib/services/firestore-rest';
+import { getAllPosts } from '../lib/posts';
 import { identity, socials, companies } from '../data/profile';
 import { FALLBACK_PROJECTS } from '../data/fallback-projects';
 import { repoNames, withRepoMedia } from '../lib/repo-media';
@@ -10,7 +11,7 @@ import { repoNames, withRepoMedia } from '../lib/repo-media';
 export const revalidate = false;
 
 export default async function Page() {
-  const [stored, allPosts] = await Promise.all([getProjects(), getPosts()]);
+  const [stored, allPosts] = await Promise.all([getProjects(), getAllPosts()]);
   // current covers, galleries and film clips from the repo (lib/repo-media)
   const allProjects = stored.map(withRepoMedia);
 

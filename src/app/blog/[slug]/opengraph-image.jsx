@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { getPostBySlug, getPosts } from '../../../lib/services/firestore-rest';
+import { getAllPosts, getPostBySlug } from '../../../lib/posts';
 import { OG, FAMILY, loadOgFonts } from '../../../lib/og';
 
 // Drawn when the site is built, one card per published post, like the pages: drawing it on
@@ -7,7 +7,7 @@ import { OG, FAMILY, loadOgFonts } from '../../../lib/og';
 export const revalidate = false;
 
 export async function generateStaticParams() {
-  const posts = await getPosts();
+  const posts = await getAllPosts();
   return posts.filter((post) => post.slug).map((post) => ({ slug: post.slug }));
 }
 

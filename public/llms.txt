@@ -1,0 +1,24 @@
+# Christian Del Río
+
+> Portfolio of Christian del Río Rodríguez, a senior full stack engineer in Madrid who builds AI products and ships his own SaaS apps on Cloudflare. For recruiters and clients looking at his work, and for developers reading his engineering notes.
+
+The site is in English. Every page is prerendered; the "Ask my AI" assistant answers questions about his work and experience.
+
+## Pages
+
+- [Home](https://www.iamdelrio.com): who he is, selected work, experience and contact
+- [Projects](https://www.iamdelrio.com/projects): everything he has built: products, AI tools, games and concept sites
+- [Products](https://www.iamdelrio.com/products): shipped SaaS products he builds and maintains solo
+- [CV (English)](https://www.iamdelrio.com/cv/en): employment history, skills and education
+- [CV (Spanish)](https://www.iamdelrio.com/cv/es): the same CV in Spanish
+
+## Notes
+
+- [Notes index](https://www.iamdelrio.com/blog): articles on AI engineering, Cloudflare and modern web development
+- [How do you put an AI chatbot on a public website without a runaway bill?](https://www.iamdelrio.com/blog/ai-chatbot-public-website-cost-limits): the layered limits behind this site's assistant, with real numbers for Workers rate limiting and D1
+- [How do you run Next.js on Cloudflare Workers' free plan without error 1102?](https://www.iamdelrio.com/blog/nextjs-cloudflare-workers-free-plan-error-1102): prerendering every page and serving it from Workers Static Assets to stay under 10 ms of CPU
+
+## Optional
+
+- [GitHub](https://github.com/delriodevelops): source code
+- [LinkedIn](https://www.linkedin.com/in/iamdelrio): professional profile

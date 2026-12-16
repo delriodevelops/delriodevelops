@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import BlogPostContent from './page-content';
-import { getPostBySlug, getPosts } from '../../../lib/services/firestore-rest';
+import { getAllPosts, getPostBySlug } from '../../../lib/posts';
 
 // Generated once per deploy, never at request time: on Workers a page rendered on demand can
 // run past the CPU limit (error 1102) and strand the regeneration for the requests after it.
@@ -9,7 +9,7 @@ export const revalidate = false;
 
 /** Pre-render every published post at build time. */
 export async function generateStaticParams() {
-  const posts = await getPosts();
+  const posts = await getAllPosts();
   return posts.filter((post) => post.slug).map((post) => ({ slug: post.slug }));
 }
 
@@ -24,7 +24,8 @@ export async function generateMetadata({ params }) {
   const description = post.excerpt || `An article by Christian Del Río.`;
 
   return {
-    title: `${post.title} | Christian Del Río`,
+    // repo articles carry a title tag that fits search results; the full question is the <h1>
+    title: post.seoTitle || `${post.title} | Christian Del Río`,
     description,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: {
@@ -58,17 +59,34 @@ export default async function Page({ params }) {
     date: post.createdAt || new Date().toISOString(),
   };
 
-  // JSON-LD so the article is eligible for rich results.
+  // JSON-LD so the article is eligible for rich results, with its place in the site.
+  const url = `https://www.iamdelrio.com/blog/${slug}`;
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: serialised.title,
-    description: serialised.excerpt,
-    datePublished: serialised.date,
-    dateModified: post.updatedAt || serialised.date,
-    author: { '@type': 'Person', name: 'Christian Del Río', url: 'https://www.iamdelrio.com' },
-    mainEntityOfPage: `https://www.iamdelrio.com/blog/${slug}`,
-    image: post.image ? `https://www.iamdelrio.com${post.image}` : undefined,
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: serialised.title,
+        description: serialised.excerpt,
+        datePublished: serialised.date,
+        dateModified: post.updatedAt || serialised.date,
+        author: { '@type': 'Person', name: 'Christian Del Río', url: 'https://www.iamdelrio.com' },
+        mainEntityOfPage: url,
+        inLanguage: 'en',
+        // the card drawn at build (opengraph-image) when the post has no cover of its own
+        image: post.image
+          ? new URL(post.image, 'https://www.iamdelrio.com').href
+          : `${url}/opengraph-image`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.iamdelrio.com' },
+          { '@type': 'ListItem', position: 2, name: 'Notes', item: 'https://www.iamdelrio.com/blog' },
+          { '@type': 'ListItem', position: 3, name: serialised.title, item: url },
+        ],
+      },
+    ],
   };
 
   return (
