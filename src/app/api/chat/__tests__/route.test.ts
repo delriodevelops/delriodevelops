@@ -29,7 +29,7 @@ function fakeD1() {
   };
 }
 
-// The per-minute limiter is in memory and keyed by IP: every test asks from its own address.
+// Without CHAT_LIMITER the per-minute limiter is in memory and keyed by IP: every test asks from its own address.
 let visitors = 0;
 const ask = () =>
   POST(
@@ -79,6 +79,20 @@ describe('POST /api/chat', () => {
     const response = await ask();
 
     expect(response.status).toBe(429);
+    expect(create).not.toHaveBeenCalled();
+    expect(db.executed).toHaveLength(0);
+  });
+
+  it('does not call the model once the per-minute limiter refuses the caller', async () => {
+    const db = fakeD1();
+    const limit = vi.fn(async () => ({ success: false }));
+    Object.assign(env, { CHAT_DB: db, CHAT_LIMITER: { limit }, WRITE_LIMITER: { limit: async () => ({ success: true }) } });
+
+    const response = await ask();
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get('Retry-After')).toBe('60');
+    expect(limit).toHaveBeenCalledWith({ key: `10.0.0.${visitors}` });
     expect(create).not.toHaveBeenCalled();
     expect(db.executed).toHaveLength(0);
   });

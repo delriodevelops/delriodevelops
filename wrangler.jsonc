@@ -14,7 +14,12 @@
 	],
 	// Global write brake for costguard (src/lib/costguard.js): 300 D1 writes a
 	// minute across every isolate. Free; namespace_id is unique in the account.
-	"ratelimits": [{ "name": "WRITE_LIMITER", "namespace_id": "2056", "simple": { "limit": 300, "period": 60 } }],
+	// CHAT_LIMITER: /api/chat allows 6 questions a minute per IP (the key), shared
+	// by every isolate. Keep it in sync with REQUESTS_PER_WINDOW in the route.
+	"ratelimits": [
+		{ "name": "WRITE_LIMITER", "namespace_id": "2056", "simple": { "limit": 300, "period": 60 } },
+		{ "name": "CHAT_LIMITER", "namespace_id": "2057", "simple": { "limit": 6, "period": 60 } }
+	],
 	// No "limits.cpu_ms": the Free plan rejects it at deploy time (error 100328)
 	// and already caps CPU at 10 ms per request. If the account moves to the paid
 	// plan, add "limits": { "cpu_ms": 2000 } (room for SSR and OG image rendering)

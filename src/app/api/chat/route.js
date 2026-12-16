@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { rateLimit, clientIp } from '../../../lib/rate-limit';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+import { limitRequest, clientIp } from '../../../lib/rate-limit';
 import { loadSystemPrompt } from '../../../lib/assistant-context';
 import { createOpenCodeClient } from '../../../lib/opencode';
 import { countToday, reserveLog, visitorId } from '../../../lib/chat-log';
@@ -8,7 +9,9 @@ import { countToday, reserveLog, visitorId } from '../../../lib/chat-log';
 const llm = createOpenCodeClient();
 
 // Abuse limits. The endpoint is public and runs on a subscription meant for
-// light use, so it is throttled per minute (per isolate) and per day (global, in D1).
+// light use, so it is throttled per minute (the CHAT_LIMITER binding, shared by
+// every isolate) and per day (global, in D1). The per-minute numbers must match
+// CHAT_LIMITER's "simple" config in wrangler.jsonc.
 const REQUESTS_PER_WINDOW = 6;
 const WINDOW_MS = 60_000;
 const QUESTIONS_PER_VISITOR_PER_DAY = 40;
@@ -19,6 +22,15 @@ const MAX_HISTORY_MESSAGES = 10;
 const MAX_TOKENS = 1_500;
 const MAX_ANSWER_LENGTH = 4_000;
 
+/** The per-minute limiter binding; absent in plain `next dev`. */
+function chatLimiter() {
+  try {
+    return getCloudflareContext().env.CHAT_LIMITER;
+  } catch {
+    return undefined;
+  }
+}
+
 const tooMany = (error, retryAfter) =>
   NextResponse.json({ error }, { status: 429, headers: retryAfter ? { 'Retry-After': String(retryAfter) } : {} });
 
@@ -28,7 +40,7 @@ export async function POST(req) {
   }
 
   const ip = clientIp(req);
-  const { allowed, retryAfter } = rateLimit(ip, REQUESTS_PER_WINDOW, WINDOW_MS);
+  const { allowed, retryAfter } = await limitRequest(chatLimiter(), ip, REQUESTS_PER_WINDOW, WINDOW_MS);
   if (!allowed) return tooMany('Too many messages. Give me a minute.', retryAfter);
 
   let body;

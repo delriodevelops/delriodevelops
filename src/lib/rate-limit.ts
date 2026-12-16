@@ -1,11 +1,11 @@
 /**
- * Minimal fixed-window rate limiter.
+ * Per-caller rate limiting for `/api/chat`, a public endpoint that spends real
+ * money on every call.
  *
- * `/api/chat` is a public endpoint that spends real money on every call, and it
- * previously had no throttle at all: a three-line curl loop could drain the
- * DeepSeek key. This keeps state in module memory, which on Cloudflare Workers
- * means per-isolate — good enough to stop casual abuse and accidental loops.
- * Move to Workers KV or Durable Objects if you ever need a global counter.
+ * In production the counter lives in a Workers `ratelimits` binding
+ * (`limitRequest`), shared by every isolate and free of storage. Without the
+ * binding (plain `next dev`) or if it fails, `rateLimit` keeps a fixed-window
+ * counter in module memory, which on Workers means per isolate.
  */
 
 interface Bucket {
@@ -55,6 +55,35 @@ export function rateLimit(key: string, limit = 10, windowMs = 60_000): RateLimit
 
   bucket.count += 1;
   return { allowed: true, remaining: limit - bucket.count, retryAfter: 0 };
+}
+
+/** Shape of a Workers `ratelimits` binding (`env.CHAT_LIMITER`). */
+export interface RateLimiterBinding {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+/**
+ * Throttles `key` through the native binding when there is one, and through the
+ * in-memory limiter otherwise. `limit` and `windowMs` must match the binding's
+ * `simple` config in wrangler.jsonc; here they only drive the fallback and the
+ * Retry-After hint (the binding does not report when its window resets).
+ */
+export async function limitRequest(
+  limiter: RateLimiterBinding | null | undefined,
+  key: string,
+  limit = 10,
+  windowMs = 60_000
+): Promise<Pick<RateLimitResult, 'allowed' | 'retryAfter'>> {
+  if (limiter) {
+    try {
+      const { success } = await limiter.limit({ key });
+      return success ? { allowed: true, retryAfter: 0 } : { allowed: false, retryAfter: Math.ceil(windowMs / 1000) };
+    } catch (error) {
+      console.warn('Rate limit binding failed, using the in-memory limiter:', error);
+    }
+  }
+  const { allowed, retryAfter } = rateLimit(key, limit, windowMs);
+  return { allowed, retryAfter };
 }
 
 /** Best-effort client IP from the proxy headers Cloudflare/Vercel set. */

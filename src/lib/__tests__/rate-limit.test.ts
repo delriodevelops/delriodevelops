@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi, afterEach } from 'vitest';
-import { rateLimit, clientIp, __resetRateLimiter } from '../rate-limit';
+import { rateLimit, limitRequest, clientIp, __resetRateLimiter } from '../rate-limit';
 
 describe('rateLimit', () => {
   beforeEach(() => {
@@ -57,5 +57,52 @@ describe('clientIp', () => {
 
   it('falls back to a sentinel when no header is present', () => {
     expect(clientIp(withHeaders({}))).toBe('unknown');
+  });
+});
+
+describe('limitRequest', () => {
+  beforeEach(() => {
+    __resetRateLimiter();
+  });
+
+  it('asks the native ratelimits binding, keyed by the caller', async () => {
+    const limit = vi.fn(async () => ({ success: true }));
+
+    const result = await limitRequest({ limit }, '1.2.3.4', 6, 60_000);
+
+    expect(result).toEqual({ allowed: true, retryAfter: 0 });
+    expect(limit).toHaveBeenCalledWith({ key: '1.2.3.4' });
+  });
+
+  it('blocks when the binding says so, even if this isolate has never seen the caller', async () => {
+    const result = await limitRequest({ limit: async () => ({ success: false }) }, '1.2.3.4', 6, 60_000);
+
+    expect(result).toEqual({ allowed: false, retryAfter: 60 });
+  });
+
+  it('does not touch the in-memory counters when the binding is present', async () => {
+    const binding = { limit: async () => ({ success: true }) };
+    for (let i = 0; i < 5; i += 1) await limitRequest(binding, '1.2.3.4', 3, 60_000);
+
+    expect(rateLimit('1.2.3.4', 3, 60_000).allowed).toBe(true);
+  });
+
+  it('falls back to the in-memory limiter without the binding (plain next dev)', async () => {
+    for (let i = 0; i < 3; i += 1) {
+      expect((await limitRequest(undefined, '1.2.3.4', 3, 60_000)).allowed).toBe(true);
+    }
+    expect((await limitRequest(undefined, '1.2.3.4', 3, 60_000)).allowed).toBe(false);
+  });
+
+  it('falls back to the in-memory limiter when the binding fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const binding = {
+      limit: async (): Promise<{ success: boolean }> => {
+        throw new Error('unavailable');
+      },
+    };
+    for (let i = 0; i < 3; i += 1) await limitRequest(binding, '1.2.3.4', 3, 60_000);
+
+    expect((await limitRequest(binding, '1.2.3.4', 3, 60_000)).allowed).toBe(false);
   });
 });
