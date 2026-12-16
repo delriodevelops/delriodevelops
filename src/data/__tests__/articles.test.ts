@@ -38,10 +38,25 @@ describe('articles', () => {
       expect(all.filter((href) => href.startsWith('https://')).length, article.slug).toBeGreaterThanOrEqual(4);
       const internal = all.filter((href) => href.startsWith('/'));
       const related = internal.filter((href) => href.startsWith('/blog/')).map((href) => href.slice('/blog/'.length));
-      expect(related.filter((slug) => slug !== article.slug).length, article.slug).toBeGreaterThanOrEqual(1);
+      expect(new Set(related.filter((slug) => slug !== article.slug)).size, article.slug).toBeGreaterThanOrEqual(2);
       for (const slug of related) expect(slugs.has(slug), `${article.slug} → ${slug}`).toBe(true);
       expect(internal.some((href) => !href.startsWith('/blog/')), article.slug).toBe(true);
     }
+  });
+
+  it('answer first, under question headings', () => {
+    for (const article of ARTICLES) {
+      expect(article.content.startsWith('**Short answer:**'), article.slug).toBe(true);
+      const headings = article.content.split('\n').filter((line) => line.startsWith('## '));
+      expect(headings.length, article.slug).toBeGreaterThanOrEqual(4);
+      for (const heading of headings) expect(heading.endsWith('?'), heading).toBe(true);
+    }
+  });
+
+  it('cover the December 2026 notes: Firestore on Workers and AI crawlers', () => {
+    const slugs = ARTICLES.map((article) => article.slug);
+    expect(slugs).toContain('firestore-nextjs-server-components-cloudflare-workers');
+    expect(slugs).toContain('make-website-visible-chatgpt-claude-perplexity');
   });
 
   it('are in the sitemap with their own lastmod', async () => {

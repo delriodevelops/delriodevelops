@@ -15,6 +15,8 @@ The site is in English. Every page is prerendered; the "Ask my AI" assistant ans
 ## Notes
 
 - [Notes index](https://www.iamdelrio.com/blog): articles on AI engineering, Cloudflare and modern web development
+- [How do you make your website visible to ChatGPT, Claude and Perplexity?](https://www.iamdelrio.com/blog/make-website-visible-chatgpt-claude-perplexity): which AI crawlers to allow, server-rendered HTML, what llms.txt does and doesn't do, and CDN blocking
+- [How do you read Firestore from Next.js Server Components on Cloudflare Workers?](https://www.iamdelrio.com/blog/firestore-nextjs-server-components-cloudflare-workers): Firestore's REST API with fetch at build time, typed values, Security Rules and read costs
 - [How do you put an AI chatbot on a public website without a runaway bill?](https://www.iamdelrio.com/blog/ai-chatbot-public-website-cost-limits): the layered limits behind this site's assistant, with real numbers for Workers rate limiting and D1
 - [How do you run Next.js on Cloudflare Workers' free plan without error 1102?](https://www.iamdelrio.com/blog/nextjs-cloudflare-workers-free-plan-error-1102): prerendering every page and serving it from Workers Static Assets to stay under 10 ms of CPU
 
