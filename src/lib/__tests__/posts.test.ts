@@ -8,6 +8,7 @@ vi.mock('../services/firestore-rest', () => ({
 }));
 
 const { getAllPosts, getPostBySlug } = await import('../posts');
+const titleOf = async (slug: string) => ((await getPostBySlug(slug)) as { title?: string } | null)?.title;
 const { ARTICLES } = await import('../../data/articles');
 
 describe('posts', () => {
@@ -36,9 +37,9 @@ describe('posts', () => {
 
   it('finds a repo article by slug, and Firestore posts first', async () => {
     const article = ARTICLES[1];
-    expect((await getPostBySlug(article.slug))?.title).toBe(article.title);
+    expect(await titleOf(article.slug)).toBe(article.title);
     stored.posts = [{ slug: 'from-admin', title: 'From the admin' }];
-    expect((await getPostBySlug('from-admin'))?.title).toBe('From the admin');
+    expect(await titleOf('from-admin')).toBe('From the admin');
     expect(await getPostBySlug('missing')).toBeNull();
   });
 });
